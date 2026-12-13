@@ -1,0 +1,6 @@
+{
+  "name": "Fable — Five Rooms",
+  "description": "Scroll-driven 3D album landing page for Fable — Five Rooms, a five-disc collector edition with flying compact discs and a clear jewel case.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

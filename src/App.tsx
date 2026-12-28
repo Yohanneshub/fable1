@@ -130,7 +130,7 @@ export default function App() {
     sceneRef.current = controller;
 
     const isStaticViewport = () =>
-      window.innerWidth < 760 ||
+      window.matchMedia('(max-width: 759px), (max-height: 540px)').matches ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let currentStatic = isStaticViewport();

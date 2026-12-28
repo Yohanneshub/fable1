@@ -210,11 +210,15 @@ export function evaluateChoreography(
   // Static fallback (mobile < 760px or prefers-reduced-motion):
   // discs stay as hero scatter scrolling away with the page, mini discs sit in cells, HTML F shown.
   if (staticFallback) {
+    const compact = vw < 760 || vh <= 540;
+    const scatterY = compact
+      ? Math.min(Math.max(400, vh * 0.76), layout.ctaBar.top - 115)
+      : vh * 0.86;
     const heroDiscs: TransformState[] = HERO_SCATTER_X.map((xf, i) => {
-      const depthScale = HERO_SCATTER_DEPTH_SCALE[i] * (vw < 760 ? 0.68 : 1);
+      const depthScale = HERO_SCATTER_DEPTH_SCALE[i] * (compact ? 0.68 : 1);
       const radius = baseDiscRadius * depthScale;
       const vx = vw * xf;
-      const vy = vh * (0.86 - i * 0.012) - scrollY;
+      const vy = scatterY - i * 0.012 * vh - scrollY;
       const pos = viewportToWorld(vx, vy, vw, vh, (i - 2) * 28);
       return {
         visible: vy > -radius * 2 && vy < vh + radius * 2,

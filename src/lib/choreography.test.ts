@@ -152,6 +152,24 @@ test('spec choreography feeds discs sequentially into the stem slot of F', () =>
   assert.ok(slotFeed.specDiscs[0].rot.y > 80 * DEG);
 });
 
+test('phone scroll stacks discs, turns the case and releases the F with the tall spec table', () => {
+  const layout = createMockLayout(320, 568);
+  const hero = evaluateChoreography((layout.heroHeight - layout.vh) * 0.75, layout, false);
+  assert.ok(hero.heroDiscs.every((disc) => disc.inCase));
+
+  const turn = layout.bookletPinTop + (layout.bookletPinHeight - layout.vh) * 0.39;
+  const booklet = evaluateChoreography(turn, layout, false);
+  assert.ok(Math.abs(booklet.jewelCase.rot.y - Math.PI) < 0.01);
+  assert.ok(Math.abs(booklet.jewelCase.pos.x) < 1);
+
+  layout.specStageHeight = 760;
+  const release = layout.specPinTop + layout.specPinHeight - layout.specStageHeight;
+  const pinned = evaluateChoreography(release, layout, false);
+  assert.equal(pinned.specProgress, 1);
+  const exiting = evaluateChoreography(release + 80, layout, false);
+  assert.equal(exiting.letterF.pos.y, pinned.letterF.pos.y + 80);
+});
+
 test('static fallback hides jewel case and 3D F while keeping hero scatter and seated mini discs', () => {
   const layout = createMockLayout(390, 844);
   const res = evaluateChoreography(0, layout, true);

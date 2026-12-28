@@ -44,6 +44,7 @@ export interface MeasuredLayout {
   bookletPinHeight: number;
   specPinTop: number;
   specPinHeight: number;
+  specStageHeight?: number;
   specFBox: RectBox;
 }
 
@@ -207,7 +208,7 @@ export function evaluateChoreography(
   const baseDiscRadius = clamp(Math.min(vw * 0.115, vh * 0.17), 56, 136);
   const heroCaseScale = clamp(Math.min(vw * 0.115, vh * 0.17), 62, 132);
 
-  // Static fallback (mobile < 760px or prefers-reduced-motion):
+  // Static fallback for short screens or reduced motion:
   // discs stay as hero scatter scrolling away with the page, mini discs sit in cells, HTML F shown.
   if (staticFallback) {
     const compact = vw < 760 || vh <= 540;
@@ -279,11 +280,13 @@ export function evaluateChoreography(
     layout.bookletPinHeight,
     vh
   );
+  const portrait = vw < 760;
+  const specStageHeight = layout.specStageHeight ?? vh;
   const specProgress = computeSectionProgress(
     scrollY,
     layout.specPinTop,
     layout.specPinHeight,
-    vh
+    specStageHeight
   );
 
   // About mini-disc progress: starts when disc row is ~1.15vh below top, settles when disc row reaches ~0.58vh
@@ -375,11 +378,11 @@ export function evaluateChoreography(
       const flyT = smootherstep(startH, finishH, heroProgress);
 
       const depthScale = HERO_SCATTER_DEPTH_SCALE[i];
-      const startRadius = baseDiscRadius * depthScale;
+      const startRadius = baseDiscRadius * depthScale * (portrait ? 0.68 : 1);
       const startX = vw * HERO_SCATTER_X[i];
       // Fan along bottom of viewport; scrolls gently before lifting
       const preScrollLift = heroProgress * vh * 0.14 * (1 - flyT);
-      const startY = vh * (0.86 - i * 0.014) - preScrollLift;
+      const startY = vh * ((portrait ? 0.76 : 0.86) - i * 0.014) - preScrollLift;
       const startZ = (i - 2) * 32;
       const p0 = viewportToWorld(startX, startY, vw, vh, startZ);
 
@@ -496,14 +499,15 @@ export function evaluateChoreography(
     const spinT = smootherstep(0.18, 0.6, b);
     const openT = smootherstep(0.6, 0.73, b);
 
-    // Case grows to min(340px, 23.5% of width, 35% of height) wide
-    const targetWidthPx = Math.min(340, vw * 0.235, vh * 0.35);
+    const targetWidthPx = Math.min(340, vw * (portrait ? 0.44 : 0.235), vh * 0.35);
     const fullScale = targetWidthPx / CASE_BODY_WIDTH;
     const settledScale = fullScale * 0.82;
     const exitScaleFade = smootherstep(0.95, 1.0, b);
 
     const startPos = viewportToWorld(vw * 0.42, vh * 1.45, vw, vh, -20);
-    const centerPos = viewportToWorld(vw * 0.42, vh * 0.58, vw, vh, 30);
+    const centerPos = viewportToWorld(
+      vw * (portrait ? 0.5 + openT * 0.16 : 0.42), vh * (portrait ? 0.5 : 0.58), vw, vh, 30
+    );
     const pos = cubicBezier3(
       startPos,
       { x: startPos.x - 18, y: lerp(startPos.y, centerPos.y, 0.6), z: 0 },
@@ -592,13 +596,13 @@ export function evaluateChoreography(
   let fViewportY: number;
   if (scrollY < layout.specPinTop) {
     fViewportY = layout.specFBox.cy - scrollY;
-  } else if (scrollY <= layout.specPinTop + layout.specPinHeight - vh) {
+  } else if (scrollY <= layout.specPinTop + layout.specPinHeight - specStageHeight) {
     fViewportY = layout.specFBox.cy - layout.specPinTop;
   } else {
     fViewportY =
       layout.specFBox.cy -
       layout.specPinTop -
-      (scrollY - (layout.specPinTop + layout.specPinHeight - vh));
+      (scrollY - (layout.specPinTop + layout.specPinHeight - specStageHeight));
   }
 
   const fHeightPx = clamp(Math.min(vw * 0.34, vh * 0.62), 180, 520);

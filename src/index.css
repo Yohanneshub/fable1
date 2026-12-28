@@ -995,7 +995,6 @@ div {
 
   .booklet-line-right {
     margin-left: 12%;
-    transform: none !important;
   }
 
   .spec-grid {
@@ -1047,5 +1046,46 @@ div {
 
   .spec-row {
     padding-block: 0.45rem;
+  }
+}
+
+@media (max-width: 759px) and (min-height: 541px) and (prefers-reduced-motion: no-preference) {
+  .scene-ready .section-hero {
+    height: 250svh;
+  }
+
+  .scene-ready .section-booklet-pin {
+    height: 240svh;
+  }
+
+  .scene-ready .section-spec-pin::after {
+    content: "";
+    display: block;
+    height: 230svh;
+  }
+
+  .scene-ready .section-booklet-stage,
+  .scene-ready .section-spec {
+    position: sticky;
+    top: 0;
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+
+  .scene-ready .section-booklet-stage {
+    height: 100dvh;
+  }
+
+  .scene-ready .booklet-top,
+  .scene-ready .booklet-lower {
+    gap: 0.5rem;
+  }
+
+  .scene-ready .booklet-line-right {
+    margin-left: 0;
+  }
+
+  .scene-ready .spec-f-letter.is-webgl-hidden {
+    opacity: 0;
   }
 }

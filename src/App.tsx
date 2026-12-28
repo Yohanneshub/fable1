@@ -129,9 +129,8 @@ export default function App() {
     });
     sceneRef.current = controller;
 
-    const isStaticViewport = () =>
-      window.matchMedia('(max-width: 759px), (max-height: 540px)').matches ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const staticQuery = window.matchMedia('(max-height: 540px), (prefers-reduced-motion: reduce)');
+    const isStaticViewport = () => staticQuery.matches;
 
     let currentStatic = isStaticViewport();
     setStaticMode(currentStatic);
@@ -153,7 +152,10 @@ export default function App() {
       );
       const bookletRect = measureDocumentRect(bookletPinRef.current, scrollY);
       const specRect = measureDocumentRect(specPinRef.current, scrollY);
-      const specFBox = measureDocumentRect(specFBoxRef.current, scrollY);
+      const specStage = specPinRef.current?.firstElementChild;
+      // A toolbar resize can occur while the stage is already stuck to the viewport.
+      const specFBox = measureDocumentRect(specFBoxRef.current,
+        specStage ? specRect.top - specStage.getBoundingClientRect().top : scrollY);
 
       const layout: MeasuredLayout = {
         vw,
@@ -169,6 +171,7 @@ export default function App() {
         bookletPinHeight: bookletRect.height,
         specPinTop: specRect.top,
         specPinHeight: specRect.height,
+        specStageHeight: specStage?.clientHeight ?? vh,
         specFBox,
       };
       layoutRef.current = layout;
@@ -217,8 +220,9 @@ export default function App() {
           const stageWidth = stage.clientWidth;
           const padRight = parseFloat(getComputedStyle(stage).paddingRight) || 0;
           const lineWidth = rightLine.offsetWidth;
-          const baseLeft = (stageWidth - padRight * 2) * 0.3;
-          const targetLeft = Math.max(baseLeft, stageWidth - padRight - 32 - lineWidth);
+          const mobile = layout.vw < 760;
+          const baseLeft = mobile ? 0 : (stageWidth - padRight * 2) * 0.3;
+          const targetLeft = Math.max(baseLeft, stageWidth - padRight - (mobile ? padRight : 32) - lineWidth);
           const deltaX = (targetLeft - baseLeft) * slideT;
           rightLine.style.transform = `translate3d(${deltaX.toFixed(1)}px, 0, 0)`;
         }
@@ -242,7 +246,7 @@ export default function App() {
         lenisRaf = 0;
       }
 
-      if (isStaticViewport()) return;
+      if (isStaticViewport() || window.matchMedia('(pointer: coarse)').matches) return;
 
       lenis = new Lenis({
         lerp: 0.12,
@@ -288,9 +292,14 @@ export default function App() {
 
     window.addEventListener('scroll', onNativeScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
+    staticQuery.addEventListener('change', onResize);
+    const observer = new ResizeObserver(measureAll);
+    if (heroRef.current) observer.observe(heroRef.current);
 
     return () => {
       alive = false;
+      observer.disconnect();
+      staticQuery.removeEventListener('change', onResize);
       window.removeEventListener('scroll', onNativeScroll);
       window.removeEventListener('resize', onResize);
       if (lenisRaf) cancelAnimationFrame(lenisRaf);
@@ -390,7 +399,7 @@ export default function App() {
         data-testid="webgl-stage"
       />
 
-      <main>
+      <main className={webglActive ? 'scene-ready' : undefined}>
         {/* 4.1 HERO */}
         <section
           ref={heroRef}
